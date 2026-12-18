@@ -48,7 +48,7 @@ Payment history accepts optional status, apartment ID, date range, search text, 
 
 Tool calls require a valid Smart Society user JWT. The MCP server validates the token and forwards the original Bearer token to the backend API. The backend remains the source of truth for user, society and role authorization; the MCP server does not access the database directly.
 
-MCP initialization and tool discovery are allowed without a user token so the client can establish the Streamable HTTP session. Tool execution requires authentication. Keep the MCP endpoint on a trusted network and use HTTPS when deployed outside local development.
+MCP initialization and tool discovery POST methods are allowed without a user token so the client can establish the Streamable HTTP session. The Streamable HTTP GET/SSE channel and all tool execution require authentication. Unsupported HTTP methods and nested MCP paths are rejected. Requests are size-limited. Keep the MCP endpoint on a trusted network and use HTTPS when deployed outside local development.
 
 ## Payment writes
 

@@ -44,7 +44,12 @@ public class McpToolJwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        if (!"/mcp".equals(request.getServletPath())) {
+        String servletPath = request.getServletPath();
+        if (!"/mcp".equals(servletPath)) {
+            if (servletPath != null && servletPath.startsWith("/mcp/")) {
+                response.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
             filterChain.doFilter(request, response);
             return;
         }

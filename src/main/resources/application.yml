@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: smart-society-mcp-server
+  ai:
+    mcp:
+      server:
+        name: smart-society-mcp-server
+        version: 1.0.0
+        type: SYNC
+        protocol: STREAMABLE
+        annotation-scanner:
+          enabled: true
+
+server:
+  port: ${MCP_SERVER_PORT}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+app:
+  jwt:
+    # Must be the same Base64-encoded secret used by the main Smart Society backend.
+    secret: ${JWT_SECRET}
+
+smart-society:
+  backend:
+    base-url: ${SMART_SOCIETY_BACKEND_URL}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    org.springframework.ai.mcp: INFO
+    io.modelcontextprotocol: INFO
+    io.modelcontextprotocol.spec: INFO
+    org.springframework.security: INFO

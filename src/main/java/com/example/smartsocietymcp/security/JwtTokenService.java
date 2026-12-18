@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.util.Date;
 
 @Service
 public class JwtTokenService {
@@ -21,18 +22,26 @@ public class JwtTokenService {
     public McpAuthenticatedUser validate(String token) {
         Claims claims = Jwts.parser()
                 .verifyWith(secretKey)
+                .clockSkewSeconds(60)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
 
         Object userIdClaim = claims.get("userId");
         String email = claims.getSubject();
+        Date issuedAt = claims.getIssuedAt();
+        Date expiration = claims.getExpiration();
 
         if (!(userIdClaim instanceof Number userIdNumber)
                 || userIdNumber.longValue() <= 0
+                || userIdNumber.doubleValue() != userIdNumber.longValue()
                 || email == null
-                || email.isBlank()) {
-            throw new IllegalArgumentException("Required JWT claims are missing");
+                || email.isBlank()
+                || issuedAt == null
+                || expiration == null
+                || !expiration.after(issuedAt)
+                || issuedAt.after(new Date(System.currentTimeMillis() + 60_000))) {
+            throw new IllegalArgumentException("Required or valid JWT claims are missing");
         }
 
         return new McpAuthenticatedUser(userIdNumber.longValue(), email);

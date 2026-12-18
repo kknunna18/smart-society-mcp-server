@@ -1,6 +1,6 @@
 # Smart Society MCP Server
 
-Initial MCP server skeleton for the Smart Society AI Assistant.
+MCP adapter for the Smart Society application backend.
 
 ## Stack
 - Java 21
@@ -11,28 +11,45 @@ Initial MCP server skeleton for the Smart Society AI Assistant.
 - Streamable HTTP transport
 - Port 8081
 
-## Import into IntelliJ IDEA
-1. Extract this ZIP.
-2. In IntelliJ IDEA, select **File -> Open**.
-3. Select the extracted `smart-society-mcp-server` folder containing `settings.gradle`.
-4. Import/sync it as a Gradle project.
-5. Set the Project SDK to Java 21.
+## Run locally
 
-## Build and run
-Run from the project directory:
+Configure the required environment variables:
+
+- `MCP_SERVER_PORT`
+- `JWT_SECRET` — same Base64-encoded signing secret as the Smart Society backend
+- `SMART_SOCIETY_BACKEND_URL` — base URL of the Smart Society backend
+
+Then run:
 
 ```bash
-gradle clean build
-gradle bootRun
+./gradlew clean test
+./gradlew bootRun
 ```
 
-## Verify
-Open `http://localhost:8081/actuator/health`.
-Expected response: `{"status":"UP"}`.
+Health check: `GET http://localhost:8081/actuator/health`.
 
-The sample MCP tool is `get_server_status`, registered using Spring AI's `@McpTool`.
+## Available tools
 
-## Scope and security
-This is only the initial server skeleton. It does not yet connect to the Smart Society database or expose resident/payment operations. Those will be added next.
+| Tool | Purpose |
+|---|---|
+| `get_server_status` | Verify the authenticated MCP server is available |
+| `get_my_societies` | List societies accessible to the authenticated user |
+| `get_society_details` | Retrieve society details |
+| `get_resident_count` | Count active residents in a society |
+| `get_apartments` | List apartments in a society |
+| `get_residents_by_apartment` | List residents registered in an apartment |
+| `get_resident_details` | Retrieve a resident record |
+| `get_payment_history` | Search society payment history with optional filters and pagination |
+| `get_payment_collection_report` | Retrieve collection totals and date-range report |
 
-Keep the server local during initial development. Before exposing it to a network or connecting real society data, implement MCP authentication, authorization, and trusted user/society identity propagation.
+Payment history accepts optional status, apartment ID, date range, search text, page and page size. Page size is capped at 100 by the MCP adapter.
+
+## Authentication and authorization
+
+Tool calls require a valid Smart Society user JWT. The MCP server validates the token and forwards the original Bearer token to the backend API. The backend remains the source of truth for user, society and role authorization; the MCP server does not access the database directly.
+
+MCP initialization and tool discovery POST methods are allowed without a user token so the client can establish the Streamable HTTP session. The Streamable HTTP GET/SSE channel and all tool execution require authentication. Unsupported HTTP methods and nested MCP paths are rejected. Requests are size-limited. Keep the MCP endpoint on a trusted network and use HTTPS when deployed outside local development.
+
+## Payment writes
+
+This MCP server intentionally exposes read/query tools only. Do not create or mark payments paid directly through an LLM tool. Use the AI backend's pending-payment confirmation workflow and require the user to confirm the displayed details in the application.

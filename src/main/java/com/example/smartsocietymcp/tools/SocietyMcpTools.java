@@ -28,10 +28,10 @@ public class SocietyMcpTools {
     public JsonNode getResidentsByApartment(Long apartmentId){return backendRestClient.get().uri("/api/apartments/{apartmentId}/residents",apartmentId).header("Authorization",McpAuthentication.requireBearerToken()).retrieve().body(JsonNode.class);}
     @McpTool(name="get_resident_details",description="Retrieve a resident after backend authorization.")
     public JsonNode getResidentDetails(Long residentId){return backendRestClient.get().uri("/api/residents/{residentId}",residentId).header("Authorization",McpAuthentication.requireBearerToken()).retrieve().body(JsonNode.class);}
-    @McpTool(name="prepare_resident_registration",description="Prepare and validate a resident registration in the selected application society. Does not create. Collect firstName,lastName,accountEmail,optional phone and apartmentNumber. Show review and ask explicit confirmation.")
-    public JsonNode prepareResidentRegistration(String firstName,String lastName,String accountEmail,String phone,String apartmentNumber){
+    @McpTool(name="prepare_resident_registration",description="Prepare and validate a resident registration in the authenticated chat selected society. Does not create. Pass the exact trusted societyId supplied by the AI backend, plus firstName,lastName,accountEmail,optional phone and apartmentNumber. Never choose or invent societyId.")
+    public JsonNode prepareResidentRegistration(Long societyId,String firstName,String lastName,String accountEmail,String phone,String apartmentNumber){
         return backendRestClient.post().uri("/api/ai/resident-registrations/draft").header("Authorization",McpAuthentication.requireBearerToken())
-                .body(new ResidentRegistrationDraftRequest(firstName,lastName,accountEmail,phone,apartmentNumber)).retrieve().body(JsonNode.class);
+                .body(new ResidentRegistrationDraftRequest(societyId,firstName,lastName,accountEmail,phone,apartmentNumber)).retrieve().body(JsonNode.class);
     }
     @McpTool(name="confirm_resident_registration",description="Create a prepared resident only after the user explicitly confirms. Use the registrationId returned by prepare_resident_registration.")
     public JsonNode confirmResidentRegistration(String registrationId){
@@ -48,5 +48,5 @@ public class SocietyMcpTools {
         UriComponentsBuilder uri=UriComponentsBuilder.fromPath("/api/payments/society/{societyId}/report");if(fromDate!=null)uri.queryParam("fromDate",fromDate);if(toDate!=null)uri.queryParam("toDate",toDate);
         return backendRestClient.get().uri(uri.buildAndExpand(societyId).encode().toUri()).header("Authorization",McpAuthentication.requireBearerToken()).retrieve().body(JsonNode.class);
     }
-    public record ResidentRegistrationDraftRequest(String firstName,String lastName,String accountEmail,String phone,String apartmentNumber){}
+    public record ResidentRegistrationDraftRequest(Long societyId,String firstName,String lastName,String accountEmail,String phone,String apartmentNumber){}
 }

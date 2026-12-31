@@ -25,6 +25,23 @@ class McpToolInputValidatorTest {
     }
 
     @Test
+    void normalizesSpokenApartmentIdentifiersWithoutChangingTheirLetterOrDigits() {
+        assertEquals("A-101", McpToolInputValidator.apartmentNumber("A-101"));
+        assertEquals("A-101", McpToolInputValidator.apartmentNumber("A dash one zero one"));
+        assertEquals("A-101", McpToolInputValidator.apartmentNumber("alphabet A dash one zero one"));
+        assertEquals("A-101", McpToolInputValidator.apartmentNumber("letter A hyphen 1 0 1"));
+        assertEquals("B-204", McpToolInputValidator.apartmentNumber("B dash two zero four"));
+    }
+
+    @Test
+    void rejectsAmbiguousOrInvalidApartmentIdentifiers() {
+        assertThrows(IllegalArgumentException.class,
+                () -> McpToolInputValidator.apartmentNumber("A/101"));
+        assertThrows(IllegalArgumentException.class,
+                () -> McpToolInputValidator.apartmentNumber(" "));
+    }
+
+    @Test
     void rejectsInvalidEmailAndMissingRegistrationId() {
         assertThrows(IllegalArgumentException.class,
                 () -> McpToolInputValidator.email("not-an-email"));

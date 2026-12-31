@@ -41,7 +41,7 @@ public class SocietyMcpTools {
         String validatedFirstName = McpToolInputValidator.requiredText(firstName, "firstName", 100);
         String validatedLastName = McpToolInputValidator.requiredText(lastName, "lastName", 100);
         String validatedEmail = McpToolInputValidator.email(accountEmail);
-        String validatedPhone = McpToolInputValidator.optionalText(phone, "phone", 30);
+        String validatedPhone = McpToolInputValidator.phone(phone);
         String validatedApartment = McpToolInputValidator.apartmentNumber(apartmentNumber);
         return backendRestClient.post().uri("/api/ai/resident-registrations/draft").header("Authorization",McpAuthentication.requireBearerToken())
                 .body(new ResidentRegistrationDraftRequest(validatedSocietyId,validatedFirstName,validatedLastName,validatedEmail,validatedPhone,validatedApartment)).retrieve().body(JsonNode.class);

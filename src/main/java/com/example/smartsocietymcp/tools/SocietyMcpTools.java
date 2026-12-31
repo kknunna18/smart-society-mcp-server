@@ -35,7 +35,7 @@ public class SocietyMcpTools {
     @McpTool(name="get_resident_details",description="Retrieve a resident after backend authorization.")
     public JsonNode getResidentDetails(Long residentId){return backendRestClient.get().uri("/api/residents/{residentId}",residentId).header("Authorization",McpAuthentication.requireBearerToken()).retrieve().body(JsonNode.class);}
 
-    @McpTool(name="prepare_resident_registration",description="Prepare and validate a resident registration in the authenticated chat selected society. Does not create. Pass the exact trusted societyId supplied by the AI backend, plus firstName,lastName,accountEmail,optional phone and apartmentNumber. Preserve apartmentNumber literally; spoken forms such as "A dash one zero one" must resolve to A-101, never E-8-101 or 8-101. Never choose or invent societyId.")
+    @McpTool(name="prepare_resident_registration",description="Prepare and validate a resident registration in the authenticated chat selected society. Does not create. Pass the exact trusted societyId supplied by the AI backend, plus firstName,lastName,accountEmail,optional phone and apartmentNumber. Preserve apartmentNumber literally; spoken forms such as A dash one zero one must resolve to A-101, never E-8-101 or 8-101. Never choose or invent societyId.")
     public JsonNode prepareResidentRegistration(Long societyId,String firstName,String lastName,String accountEmail,String phone,String apartmentNumber){
         Long validatedSocietyId = McpToolInputValidator.positiveId(societyId, "societyId");
         String validatedFirstName = McpToolInputValidator.requiredText(firstName, "firstName", 100);

@@ -61,6 +61,17 @@ final class McpToolInputValidator {
         return requiredText(value, "registrationId", 64);
     }
 
+    static String phone(String value) {
+        if (value == null || value.isBlank()) return null;
+        String literal = requiredText(value, "phone", 30);
+        if (!literal.matches("\\\\+?[0-9][0-9 ()-]{5,28}")) {
+            throw new IllegalArgumentException("phone must contain a valid phone number; do not provide spoken number words.");
+        }
+        long digits = literal.chars().filter(Character::isDigit).count();
+        if (digits < 7 || digits > 15) throw new IllegalArgumentException("phone must contain 7 to 15 digits.");
+        return literal;
+    }
+
     static String optionalText(String value, String field, int maxLength) {
         if (value == null || value.isBlank()) return null;
         return requiredText(value, field, maxLength);

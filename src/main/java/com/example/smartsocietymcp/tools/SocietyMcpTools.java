@@ -30,8 +30,14 @@ public class SocietyMcpTools {
     public JsonNode getResidentDetails(Long residentId){return backendRestClient.get().uri("/api/residents/{residentId}",residentId).header("Authorization",McpAuthentication.requireBearerToken()).retrieve().body(JsonNode.class);}
     @McpTool(name="prepare_resident_registration",description="Prepare and validate a resident registration in the authenticated chat selected society. Does not create. Pass the exact trusted societyId supplied by the AI backend, plus firstName,lastName,accountEmail,optional phone and apartmentNumber. Never choose or invent societyId.")
     public JsonNode prepareResidentRegistration(Long societyId,String firstName,String lastName,String accountEmail,String phone,String apartmentNumber){
+        Long validatedSocietyId = McpToolInputValidator.positiveId(societyId, "societyId");
+        String validatedFirstName = McpToolInputValidator.requiredText(firstName, "firstName", 100);
+        String validatedLastName = McpToolInputValidator.requiredText(lastName, "lastName", 100);
+        String validatedEmail = McpToolInputValidator.email(accountEmail);
+        String validatedPhone = McpToolInputValidator.optionalText(phone, "phone", 30);
+        String validatedApartment = McpToolInputValidator.requiredText(apartmentNumber, "apartmentNumber", 50);
         return backendRestClient.post().uri("/api/ai/resident-registrations/draft").header("Authorization",McpAuthentication.requireBearerToken())
-                .body(new ResidentRegistrationDraftRequest(societyId,firstName,lastName,accountEmail,phone,apartmentNumber)).retrieve().body(JsonNode.class);
+                .body(new ResidentRegistrationDraftRequest(validatedSocietyId,validatedFirstName,validatedLastName,validatedEmail,validatedPhone,validatedApartment)).retrieve().body(JsonNode.class);
     }
     @McpTool(name="confirm_resident_registration",description="Create a prepared resident only after the user explicitly confirms. Use the registrationId returned by prepare_resident_registration.")
     public JsonNode confirmResidentRegistration(String registrationId){

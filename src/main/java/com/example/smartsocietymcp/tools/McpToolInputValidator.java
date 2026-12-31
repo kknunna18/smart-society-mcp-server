@@ -64,7 +64,7 @@ final class McpToolInputValidator {
     static String phone(String value) {
         if (value == null || value.isBlank()) return null;
         String literal = requiredText(value, "phone", 30);
-        if (!literal.matches("\\\\+?[0-9][0-9 ()-]{5,28}")) {
+        if (!literal.matches("\\+?[0-9][0-9 ()-]{5,28}")
             throw new IllegalArgumentException("phone must contain a valid phone number; do not provide spoken number words.");
         }
         long digits = literal.chars().filter(Character::isDigit).count();

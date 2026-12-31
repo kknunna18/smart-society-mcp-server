@@ -41,7 +41,7 @@ public class SocietyMcpTools {
     }
     @McpTool(name="confirm_resident_registration",description="Create a prepared resident only after the user explicitly confirms. Use the registrationId returned by prepare_resident_registration.")
     public JsonNode confirmResidentRegistration(String registrationId){
-        return backendRestClient.post().uri("/api/ai/resident-registrations/{registrationId}/confirm",registrationId).header("Authorization",McpAuthentication.requireBearerToken()).retrieve().body(JsonNode.class);
+        return backendRestClient.post().uri("/api/ai/resident-registrations/{registrationId}/confirm",validatedRegistrationId).header("Authorization",McpAuthentication.requireBearerToken()).retrieve().body(JsonNode.class);
     }
     @McpTool(name="get_payment_history",description="Search payment history. Optional filters use ISO dates.")
     public JsonNode getPaymentHistory(Long societyId,String status,Long apartmentId,LocalDate fromDate,LocalDate toDate,String search,Integer page,Integer size){

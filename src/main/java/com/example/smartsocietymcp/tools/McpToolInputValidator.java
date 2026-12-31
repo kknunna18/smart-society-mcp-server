@@ -26,6 +26,37 @@ final class McpToolInputValidator {
         return normalized;
     }
 
+    /**
+     * Converts common speech-to-text renderings of an apartment identifier into a
+     * stable literal. Existing identifiers such as A-101 are returned unchanged.
+     * This deliberately supports only unambiguous spoken letter/digit forms.
+     */
+    static String apartmentNumber(String value) {
+        String normalized = requiredText(value, "apartmentNumber", 50)
+                .toUpperCase(Locale.ROOT)
+                .replaceAll("\\s+", " ")
+                .trim();
+        normalized = normalized.replaceFirst("^(?:ALPHABET|LETTER) ([A-Z])(?: |$)", "$1 ");
+        normalized = normalized.replaceAll("(?i)\\bDASH\\b", "-");
+        normalized = normalized.replaceAll("(?i)\\bHYPHEN\\b", "-");
+        normalized = normalized.replaceAll("(?i)\\bZERO\\b", "0");
+        normalized = normalized.replaceAll("(?i)\\bONE\\b", "1");
+        normalized = normalized.replaceAll("(?i)\\bTWO\\b", "2");
+        normalized = normalized.replaceAll("(?i)\\bTHREE\\b", "3");
+        normalized = normalized.replaceAll("(?i)\\bFOUR\\b", "4");
+        normalized = normalized.replaceAll("(?i)\\bFIVE\\b", "5");
+        normalized = normalized.replaceAll("(?i)\\bSIX\\b", "6");
+        normalized = normalized.replaceAll("(?i)\\bSEVEN\\b", "7");
+        normalized = normalized.replaceAll("(?i)\\bEIGHT\\b", "8");
+        normalized = normalized.replaceAll("(?i)\\bNINE\\b", "9");
+        normalized = normalized.replaceAll(" - ", "-").replaceAll(" -", "-").replaceAll("- ", "-");
+        normalized = normalized.replaceAll(" +", "");
+        if (!normalized.matches("[A-Z0-9]+(?:-[A-Z0-9]+)*")) {
+            throw new IllegalArgumentException("apartmentNumber must be a valid apartment identifier.");
+        }
+        return normalized;
+    }
+
     static String registrationId(String value) {
         return requiredText(value, "registrationId", 64);
     }

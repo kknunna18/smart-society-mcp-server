@@ -50,6 +50,14 @@ class McpToolInputValidatorTest {
     }
 
     @Test
+    void validatesPhoneDigitsWithoutChangingTheirOrderOrFormatting() {
+        assertEquals("83903291564", McpToolInputValidator.phone("83903291564"));
+        assertEquals("+91 83903-291564", McpToolInputValidator.phone("+91 83903-291564"));
+        assertThrows(IllegalArgumentException.class, () -> McpToolInputValidator.phone("eight three nine zero"));
+        assertThrows(IllegalArgumentException.class, () -> McpToolInputValidator.phone("12345"));
+    }
+
+    @Test
     void rejectsOversizedResidentFields() {
         assertThrows(IllegalArgumentException.class,
                 () -> McpToolInputValidator.requiredText("x".repeat(101), "firstName", 100));

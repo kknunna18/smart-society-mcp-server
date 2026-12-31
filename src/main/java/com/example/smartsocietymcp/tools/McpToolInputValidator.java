@@ -26,7 +26,11 @@ final class McpToolInputValidator {
         return normalized;
     }
 
-    static String registrationId(String value) {\n        return requiredText(value, "registrationId", 64);\n    }\n\n    static String optionalText(String value, String field, int maxLength) {
+    static String registrationId(String value) {
+        return requiredText(value, "registrationId", 64);
+    }
+
+    static String optionalText(String value, String field, int maxLength) {
         if (value == null || value.isBlank()) return null;
         return requiredText(value, field, maxLength);
     }
